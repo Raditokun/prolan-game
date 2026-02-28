@@ -1,0 +1,71 @@
+# depslib dependency file v1.0
+1761836848 source:c:\users\visikom\documents\sprite\main.cpp
+	<graphics.h>
+	<conio.h>
+	<iostream>
+	<stdexcept>
+	<vector>
+	"SpriteLoader.h"
+
+1761836804 c:\users\visikom\documents\sprite\spriteloader.h
+	<vector>
+	<string>
+	<fstream>
+
+1761876697 source:g:\my drive\catatan\dasprog\share\animasi\sprite\main.cpp
+	<graphics.h>
+	<conio.h>
+	<vector>
+	<algorithm>
+	"SpriteLoader.h"
+
+1761872137 g:\my drive\catatan\dasprog\share\animasi\sprite\spriteloader.h
+	<vector>
+	<string>
+	<fstream>
+	<stdexcept>
+	<graphics.h>
+	<cstdlib>
+	<iostream>
+
+1761837244 source:g:\my drive\catatan\dasprog\share\animasi\sprite\spriteloader.cpp
+	"SpriteLoader.h"
+	<vector>
+	<string>
+	<fstream>
+	<stdexcept>
+	<graphics.h>
+	<cstdlib>
+
+1761886299 source:c:\users\ekomu\mydrive\catatan\dasprog game\animasi\sprite (1)\main.cpp
+	<graphics.h>
+	<conio.h>
+	<vector>
+	<algorithm>
+	"SpriteLoader.h"
+
+1761886294 c:\users\ekomu\mydrive\catatan\dasprog game\animasi\sprite (1)\spriteloader.h
+	<vector>
+	<string>
+	<fstream>
+	<stdexcept>
+	<graphics.h>
+	<cstdlib>
+	<iostream>
+
+1761886299 source:c:\users\ekomu\my drive\catatan\dasprog game\animasi\sprite\main.cpp
+	<graphics.h>
+	<conio.h>
+	<vector>
+	<algorithm>
+	"SpriteLoader.h"
+
+1761886294 c:\users\ekomu\my drive\catatan\dasprog game\animasi\sprite\spriteloader.h
+	<vector>
+	<string>
+	<fstream>
+	<stdexcept>
+	<graphics.h>
+	<cstdlib>
+	<iostream>
+
