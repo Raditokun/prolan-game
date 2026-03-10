@@ -3,174 +3,159 @@
 #include "time.h"
 #include "stdio.h"
 #include <vector>
-#include <string>
-#include <iostream>
-#include "SpriteLoader.h"
 
 using namespace std;
 
-class Sprite {
+class Mouse {
 private:
-	vector<void*> frames;
-	vector<void*> masks;
-	int frameCount;
-	int currentFrame;
-	int x, y;
+    int mx, my, x, y;
+public:
+
+    void update() {
+		mx = mousex();
+        my = mousey();
+
+    }
+
+    void chrosshair() {
+        int gap = 5;     
+        
+
+        line(mx, my - gap, mx, my - gap - 10);
+
+        line(mx, my + gap, mx, my + gap + 10);
+
+        line(mx - gap, my, mx - gap - 10, my);
+
+        line(mx + gap, my, mx + gap + 10, my);
+    }
+
+    int getX() {
+        return mx;
+	}
+
+    int getY() {
+		return my;
+    }
+};
+
+class Circle {
+private:
+    int x, y, radius, clickCount, speed, color, dx, dy;
+    char image[100];
 
 public:
-	Sprite() : frameCount(0), currentFrame(0), x(0), y(0) {}
-	void Load(const string& spriteFile, const string& maskFile, int numFrames) {
-		SpriteLoader spriteLoader;
-		frames = spriteLoader.LoadStrip(spriteFile, numFrames);
-
-		SpriteLoader maskLoader;
-		masks = maskLoader.LoadStrip(maskFile, numFrames);
-
-		frameCount = numFrames;
-		currentFrame = 0;
-	}
-
-	void SetPosition(int newX, int newY) {
-		x = newX;
-		y = newY;
-	}
-
-	void Move(int dx, int dy) {
-		x += dx;
-		y += dy;
-	}
-	void NextFrame() {
-		currentFrame = (currentFrame + 1) % frameCount;
-	}
-	
-
-	void Draw() {
-		putimage(x, y, masks[currentFrame], AND_PUT);
-		putimage(x, y, frames[currentFrame], OR_PUT);
-	}
-
-	int GetX() const { return x; }
-	int GetY() const { return y; }
-
-	void Free() {
-		SpriteLoader::Free(frames);
-		SpriteLoader::Free(masks);
-	}
-
     
-};
+    Circle(const char* img ="") {
+        radius = 25;
+        clickCount = 0;
+        speed = 1; 
+		color = (rand() % 15) + 1; //ngerandom color
+        image[0] = '\0';
 
-class Player {
-private:
-	std::string name;
-	int hp;
-	int maxHp;
-	Sprite sprite;
+        x = rand() % (1280 - radius * 2) + radius;
+        y = rand() % (720 - radius * 2) + radius;
 
-public:
-	Player() : hp(0), maxHp(0) {}
+        direction();
+    }
 
-	void Init(const std::string& playerName, int health) {
-		name = playerName;
-		hp = health;
-		maxHp = health;
-	}
+    bool clicked(int mx, int my) {
+        if (mx >= (x - radius) && mx <= (x + radius) &&
+            my >= (y - radius) && my <= (y + radius)) {
+            return true;
+        }
+        return false;
+    }
 
-	void LoadSprite(const std::string& spriteFile, const std::string& maskFile, int numFrames) {
-		sprite.Load(spriteFile, maskFile, numFrames);
-	}
+    void draw() {
+        setfillstyle(SOLID_FILL, color);
+        setcolor(WHITE);
+        fillellipse(x, y, radius, radius);
+    }
 
-	void SetPosition(int x, int y) { sprite.SetPosition(x, y); }
-	void Move(int dx, int dy) { sprite.Move(dx, dy); }
+    void direction() {
+        do {
+            dx = (rand() % 3) - 1;
+            dy = (rand() % 3) - 1;
+        } while (dx == 0 && dy == 0);
+    }
 
-	void Update() {
-		sprite.NextFrame();
-	}
+    void move() {
+        x = x + speed * dx;
+        y = y + speed * dy;
 
-	void Draw() {
-		sprite.Draw();
+        
+        if (x > 1280) x = 0;
+        if (x < 0) x = 1280;
+        if (y > 720) y = 0;
+        if (y < 0) y = 720;
+    }
 
-		char hpText[50];
-		sprintf(hpText, "%s HP: %d/%d", name.c_str(), hp, maxHp);
-		setcolor(WHITE);
-		outtextxy(50, 500, hpText);
-	}
-
-	void TakeDamage(int damage) { hp -= damage; if (hp < 0) hp = 0; }
-	bool IsAlive() const { return hp > 0; }
-	int GetHp() const { return hp; }
-
-	void Free() { sprite.Free(); }
-};
-
-class Game {
-private:
-	int screenWidth;
-	int screenHeight;
-	int page;
-	bool running;
-	Player player;
-
-public:
-	Game() : screenWidth(1280), screenHeight(720), page(0), running(true) {}
-
-	void Init() {
-		player.Init("Hero", 100);
-		player.LoadSprite("sprite_down.bmp", "sprite_down_mask.bmp", 4);
-		player.SetPosition(590, 310);
-
-		initwindow(screenWidth, screenHeight, "Slay The Anomaly", 0, 0, true, true);
-	}
-
-	void HandleInput() {
-		if (kbhit()) {
-			char key = getch();
-			switch (key) {
-			case 'w': player.Move(0, -5); break;
-			case 's': player.Move(0, 5);  break;
-			case 'a': player.Move(-5, 0); break;
-			case 'd': player.Move(5, 0);  break;
-			case 27:  running = false;     break;
-			}
-		}
-	}
-
-	void Update() {
-		player.Update();
-	}
-
-	void Draw() {
-		setactivepage(1 - page);
-		cleardevice();
-
-		player.Draw();
-
-		setvisualpage(1 - page);
-		page = 1 - page;
-	}
-
-	void Run() {
-		while (running) {
-			HandleInput();
-			Update();
-			Draw();
-			delay(100);
-		}
-	}
-
-	void Cleanup() {
-		player.Free();
-		closegraph();
-	}
+    void increaseStats() {
+        clickCount++;
+        speed++;
+        x = rand() % (1280 - radius * 2) + radius;
+        y = rand() % (720 - radius * 2) + radius;
+		direction();
+    }
 };
 
 
 int main() {
+ 
+    initwindow(1280, 720, "ditotototototoototototototot");
+    srand(time(0));
 
-	Game game;
-	game.Init();
-	game.Run();
-	game.Cleanup();
-	return 0;
+    vector<Circle> circles;
+    circles.push_back(Circle());
+	Mouse mouse;
 
+    int totalClicks = 0;
+
+
+    while (!kbhit()) {
+        cleardevice();
+
+        mouse.update();
+
+        if (ismouseclick(WM_LBUTTONDOWN)) {
+            int mx, my;
+            getmouseclick(WM_LBUTTONDOWN, mx, my);
+
+            bool hit = false;
+
+            for (int i = 0; i < circles.size(); i++) {
+                if (circles[i].clicked(mx, my)) {
+                    circles[i].increaseStats();
+                    totalClicks++;
+                    
+                    hit = true;
+                    break; 
+                }
+            }
+
+            if (hit) {
+                circles.push_back(Circle());
+            }
+        }
+
+        
+        for (int i = 0; i < circles.size(); i++) {
+            circles[i].move();
+            circles[i].draw();
+        }
+
+		mouse.chrosshair();
+
+        setcolor(WHITE);
+        settextstyle(DEFAULT_FONT, HORIZ_DIR, 2);
+        char scoreText[50];
+        sprintf(scoreText, "Score: %d", totalClicks);
+        outtextxy(10, 10, scoreText);
+
+        delay(25);
+    }
+
+    getch();
+    return 0;
 }
